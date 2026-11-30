@@ -143,7 +143,7 @@ function asa_product_card( $post_id ) {
 		</a>
 		<div class="card-p__body">
 			<h3><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $title ); ?></a></h3>
-			<p><?php echo esc_html( trim( $sku, '- ' ) ); ?><?php echo $n > 1 ? esc_html( " · $n opciones" ) : ''; ?></p>
+			<p><?php echo esc_html( implode( ' · ', array_filter( array( trim( $sku, '- ' ), get_post_meta( $post_id, '_asa_propio', true ) ? 'Fabricación propia' : '', $n > 1 ? "$n opciones" : '' ) ) ) ); ?></p>
 			<button type="button" class="btn btn--outline btn--sm" data-add="<?php echo (int) $post_id; ?>" data-name="<?php echo esc_attr( $title ); ?>" data-img="<?php echo esc_url( $img ); ?>">Agregar a cotización</button>
 		</div>
 	</article>

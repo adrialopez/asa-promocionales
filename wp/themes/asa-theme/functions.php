@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'ASA_THEME_VERSION', '0.1.3' );
+define( 'ASA_THEME_VERSION', '0.1.4' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );

@@ -95,11 +95,12 @@
     const add = e.target.closest('[data-add]');
     if (add) {
       const scope = add.closest('[data-product]');
-      const color = scope?.querySelector('[data-variant].is-on')?.dataset.label || '';
+      const option = scope?.querySelector('[data-variant].is-on');
+      const color = option?.dataset.label || '';
       const qty = Math.max(1, parseInt(scope?.querySelector('[data-qty]')?.value, 10) || 100);
       const id = Number(add.dataset.add);
       const found = list.find(i => i.id === id && i.color === color);
-      if (found) found.qty = qty; else list.push({ id, name: add.dataset.name, img: add.dataset.img, qty, color, tech: '' });
+      if (found) found.qty = qty; else list.push({ id, name: add.dataset.name, img: option?.dataset.photo || add.dataset.img, qty, color, tech: '' });
       saveList();
       dl('add_to_quote', { product_id: id });
       toast(`<span><strong>${esc(add.dataset.name)}</strong> está en tu lista.</span><a href="${cfg.quote}">Ver lista</a>`);

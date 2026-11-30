@@ -6,6 +6,7 @@ $d     = asa_data( $id );
 $sku   = trim( (string) get_post_meta( $id, '_asa_sku', true ), '- ' );
 $stock = (array) get_post_meta( $id, '_asa_stock', true );
 $vars  = $d['variants'] ?? array();
+$own   = (bool) get_post_meta( $id, '_asa_propio', true );
 $main  = asa_image( $id );
 $images = array_values( array_unique( array_filter( array_merge( array( $main ), ...array_values( array_map( fn( $v ) => $v['images'], $vars ) ) ) ) ) );
 $specs = array_filter( array(
@@ -23,26 +24,27 @@ $specs = array_filter( array(
 			<?php endif; ?>
 		</div>
 		<div class="info">
+			<?php if ( $own ) : ?><p class="eyebrow">Fabricación propia · Hecho en México</p><?php endif; ?>
 			<h1><?php the_title(); ?></h1>
 			<div class="lead"><?php the_content(); ?></div>
 			<?php if ( $vars ) : ?>
-				<h2>Opciones y existencias</h2>
+				<h2><?php echo $own ? 'Colores' : 'Opciones y existencias'; ?></h2>
 				<div class="variants">
 					<?php
 					foreach ( $vars as $n => $v ) {
 						$label = trim( implode( ' ', array_filter( array( $v['color'], $v['size'] ) ) ) ) ?: $v['sku'];
 						$s     = $stock[ $v['sku'] ] ?? null;
-						$text  = null === $s ? 'Consultar' : ( $s['qty'] > 0 ? number_format( $s['qty'] ) . ' disponibles' : ( $s['transit'] > 0 ? 'En camino' . ( $s['date'] ? ' ' . $s['date'] : '' ) : 'Consultar' ) );
+						$text  = $own ? 'A cotizar' : ( null === $s ? 'Consultar' : ( $s['qty'] > 0 ? number_format( $s['qty'] ) . ' disponibles' : ( $s['transit'] > 0 ? 'En camino' . ( $s['date'] ? ' ' . $s['date'] : '' ) : 'Consultar' ) ) );
 						echo '<button type="button" data-variant data-label="' . esc_attr( $label ) . '" data-photo="' . esc_url( $v['images'][0] ?? $main ) . '"' . ( 0 === $n ? ' class="is-on" aria-pressed="true"' : ' aria-pressed="false"' ) . '><b>' . esc_html( $label ) . '</b><small>' . esc_html( $text ) . '</small></button>';
 					}
 					?>
 				</div>
-				<p class="note">Existencias de referencia<?php $at = get_option( 'asa_stock_at' ); echo $at ? esc_html( ' al ' . mysql2date( 'd/m/Y H:i', $at ) ) : ''; ?>. Se confirman en la cotización.</p>
+				<?php if ( ! $own ) : ?><p class="note">Existencias de referencia<?php $at = get_option( 'asa_stock_at' ); echo $at ? esc_html( ' al ' . mysql2date( 'd/m/Y H:i', $at ) ) : ''; ?>. Se confirman en la cotización.</p><?php endif; ?>
 			<?php endif; ?>
 			<div class="buy">
 				<label>Cantidad<input type="number" min="1" value="100" data-qty></label>
 				<button type="button" class="btn btn--lg" data-add="<?php echo (int) $id; ?>" data-name="<?php the_title_attribute(); ?>" data-img="<?php echo esc_url( $main ); ?>">Agregar a mi cotización</button>
-				<a class="btn btn--wa btn--lg" href="#" data-wa data-product="<?php echo esc_attr( get_the_title() . " ($sku)" ); ?>" data-product-id="<?php echo (int) $id; ?>"><?php echo asa_icon( 'chat' ); ?> Preguntar por WhatsApp</a>
+				<a class="btn btn--wa btn--lg" href="#" data-wa data-product="<?php echo esc_attr( get_the_title() . ( $sku ? " ($sku)" : '' ) ); ?>" data-product-id="<?php echo (int) $id; ?>"><?php echo asa_icon( 'chat' ); ?> Preguntar por WhatsApp</a>
 			</div>
 			<table class="specs"><?php foreach ( $specs as $k => $v ) { echo '<tr><th>' . esc_html( $k ) . '</th><td>' . esc_html( $v ) . '</td></tr>'; } ?></table>
 		</div>
